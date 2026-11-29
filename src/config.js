@@ -1,4 +1,4 @@
-import {FILL_ME  } from './core/fillcheck';
+import {FILL_ME  } from './core/fillcheck.js';
 export const CONFIG={
     renderer:{
         maxPixelRatio:1.5, 
@@ -29,14 +29,15 @@ export const CONFIG={
     net: {
         height:0.1525,
         overhang:0.1525,
-        thickness:0.01
+        thickness:0.01,
+        restitution:0.3,
     },
 
     player:{startZ:2.2  },
     arena:{
          floorWidth:15,
     floorDepth:12,
-    barrierHeight:4,
+    barrierHeight:1,
     barrierThickness:0.2,
     },
     lights:{
@@ -56,21 +57,44 @@ export const CONFIG={
     ball:{
         radius:0.02,
         mass:0.0027,
-        restitution:0.09,
+        restitution:0.9,
         floorRestitution:0.5,
         dragCoeff:0.4,
         airdensity:1.2,
         color:0xffffff,
     },
+   
     machine:{
-        start:{x:5,y:4,z:2},
-        velocity:{x:4,y:4,z:3}
+        start:{x:0,y:0.95,z:-1},
+        velocity:{x:0,y:1.5,z:4}
+    },
+    look:{
+        lineWidth:0.02,
+        circleRadius:0.15,
+        baseInset:0.1,
+        bannerWidth:2.4,
+        bannerHeight:0.6,
+        sponsors:['REALPLAYY','Climbly.co'],
+    },
+    //M3 Section
+     spin:{
+        magnusCoeff:0.0058,
+        decayPerSec:0.3,
+        tableGrip:0.4,
+        debugRate:500,
     },
     colors:{
+        stripeA:0xd02a8c,
+        stripeB:0xffffff,
+          bannerBg:0x1b1740,
         floor:0xe8604c,
         table:0x1f5fd6,
         line:0xf4f4f4,
         net:0xf4f4f4,
+        netTape:0xfffff,
+        netPost:0x222222,
+        bannerText:0xffffff,
         legs:0x232323,
+        barrier:0x111111
     }
 };

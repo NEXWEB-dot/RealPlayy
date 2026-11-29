@@ -5,10 +5,10 @@ import {findblanks  } from './core/fillcheck.js';
 import {  createRenderer} from './core/renderer.js';
 import {createLoop  } from './core/loop.js';
 import {createArena  } from './sports/tableTennis/arena.js';
-import {createBall  } from './sports/ball.js';
+import {createBall  } from './sports/tableTennis/ball.js';
 const blanks=findblanks(CONFIG);
 if(blanks.length >0){
-    document.body.innerHTML=`<pre style="color#fff;padding:16px;font:16px monospace">Fill in these valus in src/config.js:\n\n${blanks.join('\n')}</pre>;`
+    document.body.innerHTML=`<pre style="color:#fff;padding:16px;font:16px monospace">Fill in these values in src/config.js:\n\n${blanks.join('\n')}</pre>`;
     throw new Error(`Unfilled config values:${blanks.join(',')}`)
 }
 const canvas=document.querySelector('#game');
@@ -24,7 +24,7 @@ const camera=new THREE.PerspectiveCamera(
 camera.position.set(0,CONFIG.camera.height,CONFIG.player.startZ+CONFIG.camera.distance);
 camera.lookAt(0,CONFIG.camera.lookAtHeight,CONFIG.camera.lookAtZ);
 scene.add(createArena());
-const hemi= new THREE.HemisphereLight(CONFIG.lights,skyColor,CONFIG.lights.groundColor,CONFIG.lights.hemiStrenght);
+const hemi= new THREE.HemisphereLight(CONFIG.lights.skyColor,CONFIG.lights.groundColor,CONFIG.lights.hemiStrenght);
 scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,1.6);
 sun.position.set(4,8,3);
@@ -34,7 +34,19 @@ window.addEventListener('resize', ()=> {
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth,window.innerHeight);
 });
-createLoop(
-    ()=>{},
-    ()=>renderer.render(scene,camera)
-);
+const ball=createBall();
+scene.add(ball.mesh,ball.shadow);
+let acc=0;
+function update(dt){
+    acc+=Math.min(dt,0.1);
+    while(acc>=CONFIG.physics.step){
+        ball.step(CONFIG.physics.step);
+        acc-=CONFIG.physics.step;
+    }
+    ball.syncMesh();
+}
+window.addEventListener('keydown',(e)=>{
+    if(e.code==='Space')ball.launch();
+    if(e.code==='KeyT')ball.dropTest(0.30);
+});
+createLoop(update,()=>renderer.render(scene,camera));

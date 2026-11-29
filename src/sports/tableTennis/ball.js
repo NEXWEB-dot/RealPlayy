@@ -1,15 +1,19 @@
 import * as THREE from 'three';
-import {CONFIG  } from '../config.js';
-const {table,physics,ball:cfg,machine}=CONFIG;
+import {CONFIG  } from '../../config.js';
+const {table,physics,ball:cfg,machine,net,spin:cfgSpin}=CONFIG;
 export function createBall(){
 const pos=new THREE.Vector3();
 const vel=new THREE.Vector3();
+const spin=new THREE.Vector3();
+const prevPos=new THREE.Vector3();
+const magnus=new THREE.Vector3();
+let bounceCount=0
 const mesh= new THREE.Mesh(
     new THREE.SphereGeometry(cfg.radius,12,13),
     new THREE.MeshLambertMaterial({color:cfg.color,flatShading:true})
 );
 
-shadow.rotation.x=-Math.PI/2;
+
 const area=Math.PI * cfg.radius * cfg.radius;
 const k = (0.5 * cfg.airdensity * cfg.dragCoeff * area) / cfg.mass;
 function overTable(){
@@ -20,6 +24,37 @@ function overTable(){
         new THREE.CircleGeometry(cfg.radius * 1.3,16),
         new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.35})
     );
+    shadow.rotation.x=-Math.PI/2;
+    function applyTableFriction(){
+        const r=cfg.radius;
+        const slipX=vel.x+spin.z*r;
+        const slipZ=vel.z-spin.x*r;
+        const dvx=-cfgSpin.tableGrip*slipX;
+        const dvz=-cfgSpin. tableGrip*slipZ;
+        vel.x+=dvx;
+        vel.z+=dvz;
+        spin.x=1.5*dvz/r;
+        spin.z+=1.5*dvx/r;
+    }
+    function swepNetHit(){
+    if (prevPos.z*pos.z>0)return false;
+    const dz=pos.z-prevPos.z;
+    if(dz===0)return false;
+    const t=(0-prevPos.z)/dz;
+    const cx=prevPos.x+(pos.x-prevPos.x)*t;
+    const cy=prevPos.y+(pos.y-prevPos.y)*t;
+    const halfW=table.width/2+net.overhang;
+    const netTop=table.height+net.height;
+    if(Math.abs(cx)<halfW && cy-cfg.radius<netTop && cy>table.height){
+        const side=prevPos.z>0?1:-1;
+        pos.set(cx,cy,side*(cfg.radius+net.thickness/2));
+        vel.z=-vel.z*net.restitution;
+        spin.multiplyScalar(0.5);
+        return true;
+    }
+    return false;
+
+    }
 function step(dt){
     const prevY=pos.y;
     vel.y -=physics.gravity * dt;
@@ -31,7 +66,7 @@ function step(dt){
     }
     if (pos.y-cfg.radius<0 && vel.y<0){
         pos.y=cfg.radius;
-        vel.y=-vel.y * cfg.floorRestitution
+        vel.y=-vel.y * cfg.floorRestitution;
     }
     }
     function launch(){
@@ -40,7 +75,7 @@ function step(dt){
     }
     function dropTest(height){
         const savedPos=pos.clone();
-        const savedVel=velocity.clone();
+        const savedVel=vel.clone();
         pos.set(0, table.height+cfg.radius+height,0);
     vel.set(0,0,0);
     let bounced=false;
@@ -59,7 +94,7 @@ function step(dt){
     return apex;
     }
     function syncMesh(){
-        Mesh.position.copy(pos);
+        mesh.position.copy(pos);
         shadow.position.set(pos.x, (overTable () && pos.y > table.height ? table.height:0)+ 0.004, pos.z);
 
     }
