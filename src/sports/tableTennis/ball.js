@@ -64,14 +64,19 @@ function step(dt){
     vel.addScaledVector(magnus,cfgSpin.magnusCoeff*dt);
     pos.addScaledVector (vel,dt);
      spin.multiplyScalar(Math.exp(-cfgSpin.decayPerSec*dt));
-    if (prevY - cfg.radius >= table.height && pos.y-cfg.radius < table.height && overTable()){
+    if (prevY - cfg.radius >= table.height - 0.0001 && pos.y-cfg.radius < table.height && overTable()){
         const before=vel.length();
+        const impact=-vel.y;
         pos.y=table.height + cfg.radius;
+        if(impact>cfg.restSpeed){
         vel.y=-vel.y * cfg.restitution;
         applyTableFriction();
         bounceCount++;
         console.log(`bounce ${bounceCount}:speed ${before.toFixed(2)}-> ${(vel.length().toFixed(2))} m/s,spin ${spin.length().toFixed(0)} rad/s`);   
+    }else{
+        vel.y=0;
     }
+     }
     if (pos.y-cfg.radius<0 && vel.y<0){
         pos.y=cfg.radius;
         vel.y=-vel.y * cfg.floorRestitution;

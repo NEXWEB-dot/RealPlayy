@@ -58,6 +58,7 @@ export const CONFIG={
         radius:0.02,
         mass:0.0027,
         restitution:0.9,
+        restSpeed:0.2,
         floorRestitution:0.5,
         dragCoeff:0.4,
         airdensity:1.2,
