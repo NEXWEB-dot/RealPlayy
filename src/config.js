@@ -15,9 +15,8 @@ export const CONFIG={
         distance:1.8,
         lookAtHeight:0.80,
         lookAtZ:0,
-
-
-        
+        followFactor:0.4,
+        followSpeed:4,
     },
     //Dimensions
     table: { 
@@ -33,7 +32,19 @@ export const CONFIG={
         restitution:0.3,
     },
 
-    player:{startZ:2.2  },
+    player:{
+        startZ:2.2,
+        moveSpeed:2.0,
+        limitX:1.7,
+        minZ:1.4,
+        maxZ:2.2,
+        legLength:0.8,
+        legWidth:0.07,
+        torsoHeight:0.4,
+        torsoWidth:0.3,
+        torsoDepth:0.44,
+        headRadius:0.13,
+    },
     arena:{
          floorWidth:15,
     floorDepth:12,
@@ -96,6 +107,8 @@ export const CONFIG={
         netPost:0x222222,
         bannerText:0xffffff,
         legs:0x232323,
-        barrier:0x111111
+        barrier:0x111111,
+        playerBody:0x111111,
+        playerSkin:0xf1c27d,
     }
 };
