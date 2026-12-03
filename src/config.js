@@ -91,7 +91,7 @@ export const CONFIG={
         table:0x1f5fd6,
         line:0xf4f4f4,
         net:0xf4f4f4,
-        netTape:0xfffff,
+        netTape:0xffffff,
         netPost:0x222222,
         bannerText:0xffffff,
         legs:0x232323,

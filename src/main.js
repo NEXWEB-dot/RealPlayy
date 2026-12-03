@@ -26,7 +26,7 @@ camera.lookAt(0,CONFIG.camera.lookAtHeight,CONFIG.camera.lookAtZ);
 scene.add(createArena());
 const hemi= new THREE.HemisphereLight(CONFIG.lights.skyColor,CONFIG.lights.groundColor,CONFIG.lights.hemiStrenght);
 scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffffff,1.6);
+const sun=new THREE.DirectionalLight(CONFIG.lights.sunColor,CONFIG.lights.sunStrenght);
 sun.position.set(4,8,3);
 scene.add(sun);
 window.addEventListener('resize', ()=> {
@@ -45,8 +45,19 @@ function update(dt){
     }
     ball.syncMesh();
 }
+let spinMode='none';
 window.addEventListener('keydown',(e)=>{
-    if(e.code==='Space')ball.launch();
-    if(e.code==='KeyT')ball.dropTest(0.30);
+    if(e.code==='Digit1')spinMode='top';
+    if(e.code==='Digit2')spinMode='back';
+    if(e.code==='Digit3')spinMode='side';
+    if(e.code==='Digit0')spinMode='none';
+    if(e.code==='Space'){
+    ball.launch();
+    const w=CONFIG.spin.debugRate;
+    if(spinMode==='top')ball.spin.set(w,0,0);
+    if(spinMode==='back')ball.spin.set(-w,0,0);
+    if(spinMode==='side')ball.spin.set(0,w,0);
+}
+if(e.code==='KeyT')ball.dropTest(0.30)
 });
 createLoop(update,()=>renderer.render(scene,camera));

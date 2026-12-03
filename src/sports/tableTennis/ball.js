@@ -30,13 +30,13 @@ function overTable(){
         const slipX=vel.x+spin.z*r;
         const slipZ=vel.z-spin.x*r;
         const dvx=-cfgSpin.tableGrip*slipX;
-        const dvz=-cfgSpin. tableGrip*slipZ;
+        const dvz=-cfgSpin.tableGrip*slipZ;
         vel.x+=dvx;
         vel.z+=dvz;
-        spin.x=1.5*dvz/r;
+        spin.x-=1.5*dvz/r;
         spin.z+=1.5*dvx/r;
     }
-    function swepNetHit(){
+    function sweptNetHit(){
     if (prevPos.z*pos.z>0)return false;
     const dz=pos.z-prevPos.z;
     if(dz===0)return false;
@@ -56,28 +56,42 @@ function overTable(){
 
     }
 function step(dt){
+    prevPos.copy(pos);
     const prevY=pos.y;
     vel.y -=physics.gravity * dt;
     vel.addScaledVector(vel,-k * vel.length () * dt);
+    magnus.crossVectors(spin,vel);
+    vel.addScaledVector(magnus,cfgSpin.magnusCoeff*dt);
     pos.addScaledVector (vel,dt);
+     spin.multiplyScalar(Math.exp(-cfgSpin.decayPerSec*dt));
     if (prevY - cfg.radius >= table.height && pos.y-cfg.radius < table.height && overTable()){
+        const before=vel.length();
         pos.y=table.height + cfg.radius;
         vel.y=-vel.y * cfg.restitution;
+        applyTableFriction();
+        bounceCount++;
+        console.log(`bounce ${bounceCount}:speed ${before.toFixed(2)}-> ${(vel.length().toFixed(2))} m/s,spin ${spin.length().toFixed(0)} rad/s`);   
     }
     if (pos.y-cfg.radius<0 && vel.y<0){
         pos.y=cfg.radius;
         vel.y=-vel.y * cfg.floorRestitution;
     }
+    sweptNetHit();
     }
     function launch(){
         pos.set(machine.start.x, machine.start.y,machine.start.z);
         vel.set(machine.velocity.x,machine.velocity.y,machine.velocity.z);
-    }
+        spin.set(0,0,0);
+        bounceCount=0;
+         }
+   
     function dropTest(height){
         const savedPos=pos.clone();
         const savedVel=vel.clone();
-        pos.set(0, table.height+cfg.radius+height,0);
+        const savedSpin=spin.clone();
+        pos.set(0, table.height+cfg.radius+height,0.5);
     vel.set(0,0,0);
+    spin.set(0,0,0)
     let bounced=false;
     let apex=0;
     for(let t=0; t<3;t+=physics.step){
@@ -91,6 +105,7 @@ function step(dt){
     console.log(`Drop test:Dropped from${(height * 100).toFixed(1)}cm,bounced back to ${(apex*100).toFixed(1)}cm`);
     pos.copy(savedPos);
     vel.copy(savedVel);
+    spin.copy(savedSpin);
     return apex;
     }
     function syncMesh(){
@@ -100,5 +115,5 @@ function step(dt){
     }
     launch();
     syncMesh();
-    return{mesh,shadow,step,launch,dropTest,syncMesh};
+    return{mesh,shadow,step,launch,spin,dropTest,syncMesh};
 }
