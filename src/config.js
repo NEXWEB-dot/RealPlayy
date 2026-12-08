@@ -16,7 +16,7 @@ export const CONFIG={
         lookAtHeight:0.80,
         lookAtZ:0,
         followFactor:0.4,
-        followSpeed:4,
+        followSpeed:6,
     },
     //Dimensions
     table: { 
@@ -34,16 +34,25 @@ export const CONFIG={
 
     player:{
         startZ:2.2,
-        moveSpeed:2.0,
-        limitX:1.7,
-        minZ:1.4,
-        maxZ:2.2,
+        moveSpeed:3.6,
+        limitX:2.1,
+        minZ:1.9,
+        maxZ:3.3,
         legLength:0.8,
         legWidth:0.07,
         torsoHeight:0.4,
         torsoWidth:0.3,
         torsoDepth:0.44,
         headRadius:0.13,
+        hairCover:0.6,
+        armLength:0.55,
+        armWidth:0.06,
+        racketHandLength:0.1,
+        racketHandleWidth:0.026,
+        racketRadius:0.087,
+        racketThickness:0.015,
+        outlineWidth:0.01,
+        eyeRadius:0.03,
     },
     arena:{
          floorWidth:15,
@@ -110,5 +119,10 @@ export const CONFIG={
         barrier:0x111111,
         playerBody:0x111111,
         playerSkin:0xf1c27d,
+        playerHair:0x2a1a10,
+        racketRubber:0xd8232a,
+        racketWood:0xc58a4a,
+        outline:0x0a0a0a,
+        eye:0x111111
     }
 };
