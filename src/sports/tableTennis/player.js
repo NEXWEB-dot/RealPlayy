@@ -225,9 +225,9 @@ export function createPlayer(opts = {}) {
             armPivot.rotation.order='ZXY';
             armPivot.rotation.x=x;
            armPivot.rotation.z+=(0-armPivot.rotation.x)*r;
-armPivot.rotation.y+=(0-spine.rotation.y)*r;
-spine.rotation.y+=(0-spine.rotation.y)*r;
-left.pivot.rotation.z+=(0-left.pivot.rotation.z)*r;
+           armPivot.rotation.y+=(0-spine.rotation.y)*r;
+           spine.rotation.y+=(0-spine.rotation.y)*r;
+           left.pivot.rotation.z+=(0-left.pivot.rotation.z)*r;
         }
 
     }
