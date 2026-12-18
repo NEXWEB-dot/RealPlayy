@@ -48,7 +48,7 @@ export function createRacketControl({ball,player,camera,scene,getSpinMode}){
     ring.visible=false;
     scene.add(ring);
     function update(dt){
-    if (charge && charge<1){
+    if (charging && charge<1){
         charge =Math.min(1,charge+dt/rc.chargeTime);
 
     }
@@ -65,7 +65,7 @@ export function createRacketControl({ball,player,camera,scene,getSpinMode}){
         trailGeo.attributes.position.needsUpdate=true;
         if(!swing.hitDone){
             const dist=batPos.distanceTo(ball.pos);
-            if (dist <= rc.hitRadius){
+            if (dist <= rc.reach){
                 swing.hitDone=true;
                 ball.hit({
                     power:swing.power,
@@ -74,14 +74,14 @@ export function createRacketControl({ball,player,camera,scene,getSpinMode}){
                 });
             }
         }
-        if(swing.t >= rc.swingDuration){
+        if(swing.t >= rc.swingTime){
             swing.activ=false;
             charge=0;
         }
     }
     player.bat.getWorldPosition(batPos);
     const reachDist=batPos.distanceTo(ball.pos);
-    ring.visible=reachDist <= rc.reachRadius;
+    ring.visible=reachDist <= rc.reach;
     if(ring.visible){
         ring.position.copy(ball.pos);
         ring.lookAt(camera.position);
