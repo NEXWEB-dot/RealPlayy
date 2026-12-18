@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {CONFIG  } from '../../config.js';
-const {table,physics,ball:cfg,machine,net,spin:cfgSpin}=CONFIG;
+const {table,physics,ball:cfg,machine,net,spin:cfgSpin,racket:rc}=CONFIG;
 export function createBall(){
 const pos=new THREE.Vector3();
 const vel=new THREE.Vector3();
@@ -89,6 +89,19 @@ function step(dt){
         spin.set(0,0,0);
         bounceCount=0;
          }
+         function hit({power,spinMode,origin}){
+            pos.copy(origin);
+            const speed=THREE.MathUtils.lerp(rc.minSpeed,rc.maxSpeed,power);
+            const lift=THREE.MathUtils.lerp(rc.liftMin,rc.liftMax,power);
+            const side=(Math.random()*2-1)*rc.sideSpeed;
+            vel.set(side,lift,-speed);
+            spin.set(0,0,0);
+            const w=rc.spinRate;
+            if(spinMode ==='top')spin.set(w,0,0);
+            if(spinMode ==='back')spin.set(-w,0,0);
+            if(spinMode ==='side')spin.set(0,w,0);
+            bounceCount=0;
+         }
    
     function dropTest(height){
         const savedPos=pos.clone();
@@ -120,5 +133,5 @@ function step(dt){
     }
     launch();
     syncMesh();
-    return{mesh,shadow,step,launch,spin,dropTest,syncMesh,pos,vel};
+    return{mesh,shadow,step,launch,spin,dropTest,syncMesh,pos,vel,hit};
 }
