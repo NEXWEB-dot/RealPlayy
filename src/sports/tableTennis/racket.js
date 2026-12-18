@@ -35,6 +35,10 @@ export function createRacketControl({ball,player,camera,scene,getSpinMode}){
         swing.hitDone=false;
         player.bat.getWorldPosition(batPos);
         for(let i=0;i<rc.trailPoints;i++)batPos.toArray(trailPos,i*3);
+        const lp=player.toLocal(ball.pos);
+        const kind=ball.pos.y>CONFIG.anim.smashHeight ? 'smash'
+        :(lp.x<-CONFIG.anim.sideSplit ? 'backhand':'forehand');
+        player.playStroke(kind,rc.swingTime);
     }
     const bar=document.createElement('div');
     bar.id='power';
@@ -65,7 +69,7 @@ export function createRacketControl({ball,player,camera,scene,getSpinMode}){
         trailGeo.attributes.position.needsUpdate=true;
         if(!swing.hitDone){
             const dist=batPos.distanceTo(ball.pos);
-            if (dist <= rc.reach){
+            if (dist <= rc.reach && player.strokeU()>=CONFIG.anim.windup){
                 swing.hitDone=true;
                 ball.hit({
                     power:swing.power,
