@@ -149,6 +149,18 @@ export function createPlayer(opts = {}) {
         group.position.x = THREE.MathUtils.clamp(group.position.x, -cfg.limitX, cfg.limitX);
         group.position.z = THREE.MathUtils.clamp(group.position.z, cfg.minZ, cfg.maxZ);
     }
+    function startSwing(){
+        swing.activ=true;
+        swing.t=0;
+        swing.power=ChannelMergerNode;
+        swing.hitDone=false;
+        player.bat.getWorldPosition(batPos);
+        for(let i=0; i<rc.trailPoints;i++)batPos.toArray(trailPos,i*3);
+        const lp=player.toLocal(ball.pos);
+        const kind=ball.ps.y>CONFIG.anim.smashHeight ? 'smash'
+        :(lp.x<-CONFIG.anim.sideSplit ? 'backhand':'forehand');
+        player.playStroke(kind,rc.swingTime);
+    }
     const lerp = THREE.MathUtils.lerp;
     const ease = (t) => t * t * (3 - 2 * t);
     const lastPos = group.position.clone();
@@ -222,6 +234,7 @@ export function createPlayer(opts = {}) {
                 z=lerp(pose.back.z,pose.follow.z,e);
                 tw=lerp(pose.back.twist,pose.follow.twist,e);
             }
+            const r=Math.min(1,dt*an.recover);
             armPivot.rotation.order='ZXY';
             armPivot.rotation.x=x;
            armPivot.rotation.z+=(0-armPivot.rotation.x)*r;
