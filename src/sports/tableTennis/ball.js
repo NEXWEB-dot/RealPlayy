@@ -120,5 +120,5 @@ function step(dt){
     }
     launch();
     syncMesh();
-    return{mesh,shadow,step,launch,spin,dropTest,syncMesh,pos};
+    return{mesh,shadow,step,launch,spin,dropTest,syncMesh,pos,vel};
 }
