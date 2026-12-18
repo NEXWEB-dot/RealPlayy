@@ -97,7 +97,7 @@ function step(dt){
             vel.set(side,lift,-speed);
             spin.set(0,0,0);
             const w=rc.spinRate;
-            if(spinMode ==='top')spin.set(w,0,0);
+            if(spinMode ==='top')spin.set(-w,0,0);
             if(spinMode ==='back')spin.set(-w,0,0);
             if(spinMode ==='side')spin.set(0,w,0);
             bounceCount=0;
