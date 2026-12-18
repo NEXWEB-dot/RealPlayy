@@ -45,8 +45,10 @@ const opponent=createPlayer({
     controlled:false,
     facing:true,
     bodyColor:CONFIG.colors.opponentBody,
-    startZ:CONFIG.opponent.number
+    startZ:CONFIG.opponent.z,
+number:CONFIG.opponent.number
 });
+        
 scene.add(opponent.group);
 const bot=createBot({ball,body:opponent});
 let spinMode='none';
