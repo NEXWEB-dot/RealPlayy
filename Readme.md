@@ -1,8 +1,8 @@
-#RealPlayy
+## RealPlayy
 A Table Tennis,Badminton and Padel Game ON YOUR BROWSER!! Currently Only LAN Works Working On To Play With Bots!.
 !Screenshot
 ## What it is
-it is a browser based competitive Sports Game. Currently You can only play table tennis, The badminton and padel are for Future Updates. The Game currently offers Lan Multiplayer Only I am Working On the Bots.
+It is a browser based competitive Sports Game. Currently You can only play table tennis, The badminton and padel are for Future Updates. The Game currently offers Lan Multiplayer Only I am Working On the Bots.
 
 ## How To Play
 
@@ -18,6 +18,7 @@ it is a browser based competitive Sports Game. Currently You can only play table
 I used three.js,Vite,JS 
 
 ## Link To Play
+https://realplayy.pages.dev/
 Open The link and enjoyy!
 
 ## How To add Your Changes
