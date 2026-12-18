@@ -147,7 +147,6 @@ export const CONFIG={
         shoeLength:0.3,
         shoeHeight:0.07,
         sideSplit:0.16,
-        smashHeight:1.25,
         smashHeight:1.4,
         strokes:{
             forehand:{ back:{x:-0.9,z:0.7,twist:-0.5}, follow:{x:1.5,z:-0.4,twist:0.6} },
