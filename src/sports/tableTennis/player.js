@@ -149,18 +149,6 @@ export function createPlayer(opts = {}) {
         group.position.x = THREE.MathUtils.clamp(group.position.x, -cfg.limitX, cfg.limitX);
         group.position.z = THREE.MathUtils.clamp(group.position.z, cfg.minZ, cfg.maxZ);
     }
-    function startSwing(){
-        swing.activ=true;
-        swing.t=0;
-        swing.power=ChannelMergerNode;
-        swing.hitDone=false;
-        player.bat.getWorldPosition(batPos);
-        for(let i=0; i<rc.trailPoints;i++)batPos.toArray(trailPos,i*3);
-        const lp=player.toLocal(ball.pos);
-        const kind=ball.ps.y>CONFIG.anim.smashHeight ? 'smash'
-        :(lp.x<-CONFIG.anim.sideSplit ? 'backhand':'forehand');
-        player.playStroke(kind,rc.swingTime);
-    }
     const lerp = THREE.MathUtils.lerp;
     const ease = (t) => t * t * (3 - 2 * t);
     const lastPos = group.position.clone();
@@ -201,7 +189,7 @@ export function createPlayer(opts = {}) {
         const amp=an.legSwing*run;
         leftLeg.rotation.x=Math.sin(phase)*amp;
         rightLeg.rotation.x=-Math.sin(phase)*amp;
-        rightLeg.rotation.z=-an.stanceSplay;
+        leftLeg.rotation.z=-an.stanceSplay;
         rightLeg.rotation.z=an.stanceSplay;
         if(!stroke.active){
             left.pivot.rotation.x=restAngle+rightLeg.rotation.x*an.armSwing/an.legSwing;
@@ -216,8 +204,7 @@ export function createPlayer(opts = {}) {
         let yaw=0;
         if(lookAtPoint){
             const p=toLocal(lookAtPoint);
-            yaw=THREE.MathUtils.clamp(-Math.atan2(p.x,-p.z)-an.headTurn,an.headTurn);
-
+                       yaw=THREE.MathUtils.clamp(-Math.atan2(p.x,-p.z),-an.headTurn,an.headTurn);
         }
         head.rotation.y+=(yaw-head.rotation.y)*leanK;
         if(stroke.active){
@@ -227,21 +214,28 @@ export function createPlayer(opts = {}) {
             if(u<an.windup){
                 const e=ease(u/an.windup);
                 x=lerp(restAngle,pose.back.x,e);
-                z=lerp(0,pose.back.twist,e);
+                z=lerp(0,pose.back.z,e);
+                tw=lerp(0,pose.back.twist,e);
             }else{
                 const e=ease((u-an.windup)/(1-an.windup));
                 x=lerp(pose.back.x,pose.follow.x,e);
                 z=lerp(pose.back.z,pose.follow.z,e);
                 tw=lerp(pose.back.twist,pose.follow.twist,e);
             }
-            const r=Math.min(1,dt*an.recover);
             armPivot.rotation.order='ZXY';
             armPivot.rotation.x=x;
-           armPivot.rotation.z+=(0-armPivot.rotation.x)*r;
-           armPivot.rotation.y+=(0-spine.rotation.y)*r;
-           spine.rotation.y+=(0-spine.rotation.y)*r;
-           left.pivot.rotation.z+=(0-left.pivot.rotation.z)*r;
+            armPivot.rotation.z=z;
+            spine.rotation.y=tw;
+            left.pivot.rotation.x=restAngle-(x-restAngle)*0.4;
+            left.pivot.rotation.z=-z*0.4;
+        } else{
+            const r=Math.min(1,dt*an.recover);
+            armPivot.rotation.x+=(restAngle-armPivot.rotation.x)*r;
+            armPivot.rotation.z+=(0-armPivot.rotation.z)*r;
+            spine.rotation.y+=(0-spine.rotation.y)*r;
+            left.pivot.rotation.z+=(0-left.pivot.rotation.z)*r;
         }
+     
 
     }
 
