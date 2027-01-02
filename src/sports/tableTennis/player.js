@@ -32,15 +32,21 @@ export function createPlayer(opts = {}) {
     const rig = new THREE.Group();
     group.add(rig);
     const legX = cfg.torsoWidth /2 - cfg.legWidth /2;
+    const halfLeg=cfg.legLength/2;
     const legs = [];
-    for (const s of [-1, 1]) {         
-        const pivot = new THREE.Group();
-        pivot.position.set(s * legX, cfg.legLength,0);
-        rig.add(pivot);
-        addPart(pivot, new THREE.BoxGeometry(cfg.legWidth, cfg.legLength, cfg.legWidth), bodyColor, 0, -cfg.legLength / 2);
-        addPart(pivot, new THREE.BoxGeometry(cfg.legWidth * 1.3, an.shoeHeight, an.shoeLength), col.shoe,
-            0, -cfg.legLength + an.shoeHeight / 2, -(an.shoeLength - cfg.legWidth) / 2);
-        legs.push(pivot);
+    const knees=[];
+    for(const s of [-1,1]){
+        const hip=new THREE.Group();
+        hip.position.set(s * legX,cfg.legLength,0);
+        rig.add(hip);
+       addPart(hip, new THREE.BoxGeometry(cfg.legWidth, halfLeg, cfg.legWidth), bodyColor, 0, -halfLeg / 2);
+       const knee=new THREE.Group();
+       knee.position.set(0,-halfLeg,0);
+       hip.add(knee);
+       addPart(knee,new THREE.BoxGeometry(cfg.legWidth,halfLeg,cfg.legWidth),bodyColor,0,-halfLeg/2);
+       addPart(knee, new THREE.BoxGeometry(cfg.legWidth * 1.3, an.shoeHeight, an.shoeLength), col.shoe, 0, -halfLeg + an.shoeHeight / 2, -(an.shoeLength - cfg.legWidth) / 2);
+    legs.push(hip);
+    knees.push(knee);
     }
     const leftLeg = legs[0];
     const rightLeg = legs[1];
@@ -53,14 +59,11 @@ export function createPlayer(opts = {}) {
     const head = new THREE.Group();    // pivot at the neck, so the head can turn
     head.position.set(0, cfg.torsoHeight, 0);
     spine.add(head);
-    addPart(head, new THREE.SphereGeometry(cfg.headRadius, 12, 10), col.playerSkin, 0, cfg.headRadius);
     const hair = new THREE.Mesh(
         new THREE.SphereGeometry(cfg.headRadius + cfg.outlineWidth, 12, 10, 0, Math.PI * 2, 0, Math.PI * cfg.hairCover),
         new THREE.MeshLambertMaterial({ color: hairColor, flatShading: true })
     );
-    hair.position.set(0, cfg.headRadius, 0);
-    head.add(hair);
-    for (const s of [-1, 1]) {
+       for (const s of [-1, 1]) {
         const eye = new THREE.Mesh(
             new THREE.SphereGeometry(cfg.eyeRadius, 8, 6),
             new THREE.MeshBasicMaterial({ color: col.eye })
@@ -69,29 +72,39 @@ export function createPlayer(opts = {}) {
         head.add(eye);
     }
 
-    function makeArm(s, withRacket) {
-        const pivot = new THREE.Group();
-        pivot.position.set(s * (cfg.torsoWidth / 2 + cfg.armWidth / 2), cfg.torsoHeight - cfg.armWidth / 2, 0);
+        function makeArm(s,withRacket){
+            const pivot=new THREE.Group();
+            pivot.position.set(s*(cfg.torsoWidth/2+cfg.armWidth/2),
+        cfg.torsoHeight -cfg.armWidth/2,0);
         spine.add(pivot);
-        addPart(pivot, new THREE.BoxGeometry(cfg.armWidth, cfg.armLength, cfg.armWidth), col.playerSkin, 0, -cfg.armLength / 2);
-        let bat = null;
-        if (withRacket) {
-            const racket = new THREE.Group();
-            racket.position.set(0, -cfg.armLength, 0);
-            pivot.add(racket);
-            addPart(racket, new THREE.BoxGeometry(cfg.racketHandleWidth, cfg.racketHandleLength, cfg.racketHandleWidth), col.racketWood, 0, -cfg.racketHandleLength / 2);
-            bat = addPart(racket, new THREE.CylinderGeometry(cfg.racketRadius, cfg.racketRadius, cfg.racketThickness, 16), col.racketRubber, 0, -cfg.racketHandleLength - cfg.racketRadius);
-            bat.rotation.z = Math.PI / 2;
+        let bat=null;
+        if(withRacket){
+            const upperLen=cfg.armLength * 0.52;
+            const foreLen=cfg.armLength * 0.48;
+            addPart(pivot,new THREE.BoxGeometry(cfg.armWidth,upperLen,cfg.armWidth),col.playerSkin,0,-upperLen/2);
+            const elbow=new THREE.Group();
+            elbow.position.set(0,-upperLen,0);
+            elbow.rotation.x=an.elbowBend;
+            pivot.add(elbow);
+            addPart(elbow,new THREE.BoxGeometry(cfg.armWidth,foreLen,cfg.armWidth),col.playerSkin,0,-foreLen/2);
+            const racket=new THREE.Group();
+            racket.position.set(0,-foreLen,0);
+            elbow.add(racket);
+            addPart(racket,new THREE.BoxGeometry(cfg.racketHandleWidth,cfg.racketHandleLength,cfg.racketHandleWidth),col.racketWood,0,-cfg.racketHandleLength/2);
+            bat=addPart(racket,new THREE.CylinderGeometry(cfg.racketRadius,cfg.racketRadius,cfg.racketThickness,16),col.racketRubber,0,-cfg.racketHandleLength-cfg.racketRadius);
+            bat.rotation.z=Math.PI/2;
+        }else{
+            addPart(pivot,new THREE.BoxGeometry(cfg.armWidth,cfg.armLength,cfg.armWidth),col.playerSkin,0,-cfg.armLength/2);
         }
-        return { pivot, bat };
-    }
+        return{pivot,bat};
+        }
     const right = makeArm(1, true);
     const left = makeArm(-1, false);
     const armPivot = right.pivot;
     const bat = right.bat;
-    const restAngle = cfg.armSwing;
+    const restAngle = an.armSwing;
     armPivot.rotation.x = restAngle;
-    left.pivot.rotation.x = restAngle;
+    left.pivot.rotation.x = an.offArmRest;
     const dotGeo = new THREE.CircleGeometry(op.panelDotRadius, 8);
     const dotMat = new THREE.MeshBasicMaterial({ color: col.panelDot, side: THREE.DoubleSide });
     const midY = cfg.torsoHeight / 2;
@@ -149,6 +162,16 @@ export function createPlayer(opts = {}) {
         group.position.x = THREE.MathUtils.clamp(group.position.x, -cfg.limitX, cfg.limitX);
         group.position.z = THREE.MathUtils.clamp(group.position.z, cfg.minZ, cfg.maxZ);
     }
+    let chargeAmt=0;
+    let chargeKind='forehand';
+    let aimTarget=null;
+    function setCharge(amount,kind){
+        chargeAmt=amount;
+        chargeKind=kind;
+    }
+    function setAim(point){
+        aimTarget=point;
+    }
     const lerp = THREE.MathUtils.lerp;
     const ease = (t) => t * t * (3 - 2 * t);
     const lastPos = group.position.clone();
@@ -169,7 +192,7 @@ export function createPlayer(opts = {}) {
     function animate(dt, lookAtPoint) {
         dt = Math.max(dt, 1e-4);
         const dx = group.position.x - lastPos.x;
-        const dz = group.position.z - lastPos.z;
+               const dz = group.position.z - lastPos.z;
         lastPos.copy(group.position);
         const c = Math.cos(group.rotation.y);
         const s = Math.sin(group.rotation.y);
@@ -179,28 +202,30 @@ export function createPlayer(opts = {}) {
         fwd += (-lz / dt - fwd) * k;
         side += (lx / dt - side) * k;
         speed = Math.hypot(fwd, side);
-        const run = Math.min(1, speed / an.fullSpeed);   // 0 = standing, 1 = full run
+        const run = Math.min(1, speed / an.fullSpeed);
         idleT += dt;
         if (stroke.active) {
             stroke.t += dt;
             if (stroke.t >= stroke.dur) stroke.active = false;
         }
-        phase +=dt*speed*an.stepRate;
-        const amp=an.legSwing*run;
-        leftLeg.rotation.x=Math.sin(phase)*amp;
-        rightLeg.rotation.x=-Math.sin(phase)*amp;
-        leftLeg.rotation.z=-an.stanceSplay;
-        rightLeg.rotation.z=an.stanceSplay;
-        if(!stroke.active){
-            left.pivot.rotation.x=restAngle+rightLeg.rotation.x*an.armSwing/an.legSwing;
-        }
+        phase += dt * speed * an.stepRate;
+        const amp = an.legSwing * run;
+       leftLeg.rotation.x=Math.sin(phase)*amp+an.hipBend;
+       rightLeg.rotation.x=-Math.sin(phase)*amp+an.hipBend;
+       knees[0].rotation.x=an.kneeBend;
+       knees[1].rotation.x=an.kneeBend;
+       leftLeg.rotation.z=-an.stanceSplay;
+       rightLeg.rotation.z=an.stanceSplay;
+       if(!stroke.active){
+        left.pivot.rotation.x=an.offArmRest+rightLeg.rotation.x*an.armSwing/an.legSwing;
+       }
         const leanK=Math.min(1,dt*an.leanFollow);
         const leanFwd=THREE.MathUtils.clamp(fwd/an.fullSpeed,-1,1)*an.leanForward;
         const leanSide=THREE.MathUtils.clamp(side/an.fullSpeed,-1,1)*an.leanSide;
         spine.rotation.x+=(-leanFwd-spine.rotation.x)*leanK;
         spine.rotation.z+=(-leanSide-spine.rotation.z)*leanK;
-        rig.position.y=Math.abs(Math.sin(phase))*an.bobRun*run;
-        spine.scale.y=1+Math.sin(idleT*an.breathSpeed)*an.breath;
+        const crouchDrop=cfg.legLength-halfLeg*(Math.cos(an.hipBend)+Math.cos(an.hipBend+an.kneeBend));
+        rig.position.y=-crouchDrop+Math.abs(Math.sin(phase))*an.bobRun*run;
         let yaw=0;
         if(lookAtPoint){
             const p=toLocal(lookAtPoint);
@@ -230,14 +255,26 @@ export function createPlayer(opts = {}) {
             left.pivot.rotation.z=-z*0.4;
         } else{
             const r=Math.min(1,dt*an.recover);
-            armPivot.rotation.x+=(restAngle-armPivot.rotation.x)*r;
-            armPivot.rotation.z+=(0-armPivot.rotation.z)*r;
-            spine.rotation.y+=(0-spine.rotation.y)*r;
-            left.pivot.rotation.z+=(0-left.pivot.rotation.z)*r;
+            let targetX=restAngle;
+            let targetZ=0;
+            let targetTw=0;
+            if(chargeAmt>0){
+                const back =an.strokes[chargeKind].back;
+                targetX=lerp(restAngle,back.x,chargeAmt);
+                targetZ=lerp(0,back.z,chargeAmt);
+                targetTw=lerp(0,back.twist,chargeAmt);
+            }else if(aimTarget){
+                const p=toLocal(aimTarget);
+                targetTw=THREE.MathUtils.clamp(-Math.atan2(p.x,-p.z),-0.35,0.35);
+            }
+            armPivot.rotation.x+=(targetX-armPivot.rotation.x)*r;
+            armPivot.rotation.z+=(targetZ-armPivot.rotation.z)*r;
+            spine.rotation.y+=(targetTw-spine.rotation.y)*r;
+            left.pivot.rotation.z+=(-targetZ*0.4-left.pivot.rotation.z)*r;
         }
      
 
     }
 
-    return { group, update, animate, playStroke, strokeU, toLocal, armPivot, bat };
+    return { group, update, animate, playStroke, strokeU, toLocal, armPivot, bat,setCharge,setAim };
 }
