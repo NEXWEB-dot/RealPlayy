@@ -106,10 +106,10 @@ export const CONFIG={
         sponsors:['REALPLAYY','Climbly.co'],
     },
     //M3 Section
-     spin:{
-        magnusCoeff:0.0058,
+          spin:{
+        magnusCoeff:0.002,
         decayPerSec:0.3,
-        tableGrip:0.4,
+        tableGrip:0.1,
         debugRate:500,
     },
     //M5 Section:
