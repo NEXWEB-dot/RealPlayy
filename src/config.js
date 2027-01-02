@@ -165,6 +165,7 @@ export const CONFIG={
         reaction:0.15,
         moveSpeed:3.0,
         reach:0.65,
+        hitReach:0.95,
         swingTime:0.22,
         cooldown:0.5,
         interceptZ:-1.8,
