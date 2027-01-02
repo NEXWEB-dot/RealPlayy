@@ -77,20 +77,27 @@ function step(dt){
         vel.y=0;
     }
      }
-    if (pos.y-cfg.radius<0 && vel.y<0){
-        pos.y=cfg.radius;
-        vel.y=-vel.y * cfg.floorRestitution;
+     if (pos.y - cfg.radius < 0 && vel.y < 0) {
+        const impact = -vel.y;
+        pos.y = cfg.radius;
+        if (impact > cfg.restSpeed) {
+            vel.y = -vel.y * cfg.floorRestitution;
+        } else {
+            vel.y = 0;
+            vel.x *= 0.9;
+            vel.z *= 0.9;
+        }
     }
-    sweptNetHit();
-    }
+        sweptNetHit();
+}
     function launch(){
         pos.set(machine.start.x, machine.start.y,machine.start.z);
+                prevPos.copy(pos);
         vel.set(machine.velocity.x,machine.velocity.y,machine.velocity.z);
         spin.set(0,0,0);
         bounceCount=0;
          }
          function hit({power,spinMode,origin}){
-            pos.copy(origin);
             const speed=THREE.MathUtils.lerp(rc.minSpeed,rc.maxSpeed,power);
             const lift=THREE.MathUtils.lerp(rc.liftMin,rc.liftMax,power);
             const side=(Math.random()*2-1)*rc.sideSpeed;
@@ -98,7 +105,7 @@ function step(dt){
             spin.set(0,0,0);
             const w=rc.spinRate;
             if(spinMode ==='top')spin.set(-w,0,0);
-            if(spinMode ==='back')spin.set(-w,0,0);
+            if(spinMode ==='back')spin.set(w,0,0);
             if(spinMode ==='side')spin.set(0,w,0);
             bounceCount=0;
          }
@@ -126,10 +133,12 @@ function step(dt){
     spin.copy(savedSpin);
     return apex;
     }
-    function syncMesh(){
-        mesh.position.copy(pos);
-        shadow.position.set(pos.x, (overTable () && pos.y > table.height ? table.height:0)+ 0.004, pos.z);
-
+     function syncMesh(alpha = 1) {
+        mesh.position.lerpVectors(prevPos, pos, alpha);
+        const onTable = Math.abs(mesh.position.x) <= table.width / 2
+            && Math.abs(mesh.position.z) <= table.length / 2
+            && mesh.position.y > table.height;
+        shadow.position.set(mesh.position.x, (onTable ? table.height : 0) + 0.004, mesh.position.z);
     }
     launch();
     syncMesh();
