@@ -1,210 +1,109 @@
-import {FILL_ME  } from './core/fillcheck.js';
-export const CONFIG={
-    renderer:{
-        maxPixelRatio:1.5, 
-        clearColor:0x0b0e13
-    },
+import * as THREE from 'three';
+import { CONFIG } from '../../config.js';
 
+const bc = CONFIG.bot;
+const an = CONFIG.anim;
+const tb = CONFIG.table;
+const nt = CONFIG.net;
+const bl = CONFIG.ball;
+const g = CONFIG.physics.gravity;
+const area = Math.PI * bl.radius * bl.radius;
+const k = (0.5 * bl.airdensity * bl.dragCoeff * area) / bl.mass;
 
-    //Camera Angels
-    camera:{
-        fov:55,
-        near:1,
-        far:110,
-        height:3.6,
-        distance:1.8,
-        lookAtHeight:0.80,
-        lookAtZ:0,
-        followFactor:0.4,
-        followSpeed:6,
-    },
-    //Dimensions
-    table: { 
-        length:2.74,
-        width:1.525,
-        height:0.76,
-        thickness:0.05
-    },
-    net: {
-        height:0.1525,
-        overhang:0.1525,
-        thickness:0.01,
-        restitution:0.3,
-    },
+export function createBot({ ball, body }) {
+    const home = new THREE.Vector3(0, 0, CONFIG.opponent.z);
+    const batPos = new THREE.Vector3();
+    const restOffset = new THREE.Vector3(0, 0, 0.4);   
+    let seenFor = 0;
+    let cooldown = 0;
+    let swinging = false;
+    let swingT = 0;
+    let hitDone = false;
+    let willMiss = false;
+    let missX = 0;
+    function predict() {
+        const p = ball.pos.clone();
+        const v = ball.vel.clone();
+        const dt = 0.01;
+        for (let t = 0; t < 2.5; t += dt) {
+            v.y-=g*dt;
+                        v.addScaledVector(v, -k * v.length() * dt);
+            p.addScaledVector(v,dt);
+            if (v.y<0 && p.y-bl.radius<tb.height &&
+                Math.abs(p.x)<=tb.width/2 && Math.abs(p.z)<= tb.length/ 2){
+                    p.y=tb.height + bl.radius;
+                    v.y=-v.y*bl.restitution;
+                }
+                if (p.z<=bc.interceptZ && v.z<0)return p.clone ();
+        
+        }
+        return null;
+    }
 
-    player:{
-        startZ:2.2,
-        moveSpeed:3.6,
-        limitX:2.1,
-        minZ:1.9,
-        maxZ:3.3,
-        legLength:0.95,
-        legWidth:0.05,
-        torsoHeight:0.38,
-        torsoWidth:0.26,
-        torsoDepth:0.2,
-        headRadius:0.19,
-        hairCover:0.55,
-        armLength:0.55,
-        armWidth:0.06,
-        racketHandleLength:0.1,
-        racketHandleWidth:0.026,
-        racketRadius:0.087,
-        racketThickness:0.015,
-        outlineWidth:0.01,
-        eyeRadius:0.03,
-    },
-    opponent:{
-        z:-2.6,
-        number:7,
-        panelRows:5,
-        panelCols:3,
-        panelDotRadius:0.015,
-        panelGap:0.06,
-    },
-    arena:{
-         floorWidth:15,
-    floorDepth:12,
-    barrierHeight:1,
-    barrierThickness:0.2,
-    },
-    lights:{
-        skyColor:0xffffff,
-        groundColor:0x556677,
-        hemiStrenght:1.2,
-        sunColor:0xffffff,
-        sunStrenght:1.6,
-    },
-    // M2 Section
-    // Physics
-    physics:{
-        step:0.00417,
-        gravity:9.81,
-    },
-    //ball
-    ball:{
-        radius:0.02,
-        mass:0.0027,
-        restitution:0.9,
-        restSpeed:0.2,
-        floorRestitution:0.5,
-        dragCoeff:0.4,
-        airdensity:1.2,
-        color:0xffffff,
-    },
-   
-    machine:{
-        start:{x:0,y:0.95,z:-1},
-        velocity:{x:0,y:1.5,z:4}
-    },
-    look:{
-        lineWidth:0.02,
-        circleRadius:0.15,
-        baseInset:0.1,
-        bannerWidth:2.4,
-        bannerHeight:0.6,
-        sponsors:['REALPLAYY','Climbly.co'],
-    },
-    //M3 Section
-     spin:{
-        magnusCoeff:0.0058,
-        decayPerSec:0.3,
-        tableGrip:0.4,
-        debugRate:500,
-    },
-    //M5 Section:
-    racket:{
-        reach:0.4,
-        chargeTime:0.6,
-        swingBack:-0.5,
-        swingForward:1.4,
-        swingTime:0.22,
-        hitCooldown:0.3,
-        minSpeed:5,
-        maxSpeed:9,
-        sideSpeed:1.5,
-        liftMin:2,
-        liftMax:3.4,
-        spinRate:110,
-        trailPoints:9
-    },
-    anim:{
-        smooth:10,
-        stepRate:4.5,
-        legSwing:0.7,
-        fullSpeed:3.6,
-        stanceSplay:0.12,
-        armSwing:0.6,
-        leanForward:0.25,
-        leanSide:0.2,
-        leanFollow:9,
-        readyLean:0.22,
-        kneeBend:-0.45,
-        hipBend:0.22,
-        elbowBend:1.1,
-        offArmRest:0.55,
-        bobRun:0.04,
-        breath:0.016,
-        breathSpeed:2.2,
-        headTurn:0.8,
-        recover:10,
-        windup:0.36,
-        shoeLength:0.3,
-        shoeHeight:0.07,
-        sideSplit:0.16,
-        smashHeight:1.4,
-        strokes:{
-            forehand:{ back:{x:-0.9,z:0.7,twist:-0.5}, follow:{x:1.5,z:-0.4,twist:0.6} },
-            backhand:{ back:{x:-0.5,z:-0.8,twist:0.6}, follow:{x:1.4,z:0.5,twist:-0.5} },
-            smash:   { back:{x:3.4,z:0.3,twist:-0.4},  follow:{x:1.2,z:-0.2,twist:0.6} },
-        },
-    },
-    //bot configuration
-    bot:{
-        comingSpeed:0.5,
-        reaction:0.65,
-        moveSpeed:3.0,
-        reach:0.65,
-        swingTime:0.22,
-        cooldown:0.5,
-        interceptZ:-1.8,
-        zFar:-3.4,
-        zNear:-1.8,
-        limitX:2.1,
-        missChance:0.06,
-        aimError:0.08,
-        flightTime:0.63,
-        targetNear:0.6,
-        targetFar:1.2,
-        edgeMargin:0.3,
-        netClearance:0.09,
-        dragFix:1.07,
-        spinRate:81,
-    },
-    colors:{
-        stripeA:0xd02a8c,
-        stripeB:0xffffff,
-          bannerBg:0x1b1740,
-        floor:0xe8604c,
-        table:0x1f5fd6,
-        line:0xf4f4f4,
-        net:0xf4f4f4,
-        netTape:0xffffff,
-        netPost:0x222222,
-        bannerText:0xffffff,
-        legs:0x232323,
-        barrier:0x111111,
-        playerBody:0x111111,
-        playerSkin:0xf1c27d,
-        playerHair:0x2a1a10,
-        racketRubber:0xd8232a,
-        racketWood:0xc58a4a,
-        outline:0x0a0a0a,
-        eye:0x111111,
-        opponentBody:0xd8232a,
-        panelDot:0xf4f4f4,
-        swoosh:0xffffff,
-        reachRing:0xffd400,
-        shoe:0xf4f4f4
-   }
-};
+    function update(dt) {
+        cooldown = Math.max(0, cooldown - dt);
+        const coming = ball.vel.z < -bc.comingSpeed;
+        seenFor = coming ? seenFor + dt : 0;
+        if (!coming) {                                  
+            missX = (Math.random() * 2 - 1) * bc.aimError;
+            willMiss = Math.random() < bc.missChance;
+        }
+        body.bat.getWorldPosition(batPos);
+        if (!swinging) restOffset.copy(batPos).sub(body.group.position);
+        const dist = batPos.distanceTo(ball.pos);
+        const goal=home.clone();
+        if(coming && seenFor >=bc.reaction){
+            const hit=predict();
+            if(hit){
+                goal.x=hit.x - restOffset.x+missX;
+                goal.z=hit.z-restOffset.z;
+            }
+        }
+        goal.x=THREE.MathUtils.clamp(goal.x,-bc.limitX,bc.limitX);
+        goal.z=THREE.MathUtils.clamp(goal.z,bc.zFar,bc.zNear);
+        const pos=body.group.position;
+        const gx=goal.x-pos.x;
+        const gz=goal.z-pos.z;
+        const gd=Math.hypot(gx,gz);
+        if(gd>1e-4){
+            const step=Math.min(gd,bc.moveSpeed*dt);
+            pos.x +=(gx/gd)*step;
+            pos.z+=(gz/gd)*step;
+        }
+        if(coming && !swinging && cooldown ===0 && dist <bc.reach){
+            const lp=body.toLocal(ball.pos);
+            const kind=ball.pos.y>an.smashHeight ? 'smash'
+            :(lp.x <-an.sideSplit ? 'backhand':'forehand');
+            body.playStroke(kind,bc.swingTime);
+            swinging=true;
+            swingT=0;
+            hitDone=false;
+        }
+        if(swinging){
+            swingT+=dt;
+                       if (!hitDone && swingT / bc.swingTime >= an.windup && dist < bc.hitReach) {
+                hitDone=true;
+                cooldown=bc.cooldown;
+                if(!willMiss)hitBall();
+            }
+            if(swingT >=bc.swingTime)swinging=false;
+        }
+    }
+    function hitBall() {
+        const p = ball.pos;
+        const tx = THREE.MathUtils.randFloatSpread(tb.width - 2 * bc.edgeMargin);   
+        const tz = THREE.MathUtils.randFloat(bc.targetNear, bc.targetFar);          
+        const T = bc.flightTime;
+         const vx=(tx-p.x)/T;
+        const vz=(tz-p.z)/T;
+        const ty=tb.height+bl.radius;
+        let vy=(ty-p.y+0.5 *g*T*T)/T;
+        const tNet=(0-p.z)/vz;
+        const yNet=p.y+vy*tNet-0.5*g*tNet*tNet;
+        const need=tb.height+nt.height+bl.radius+bc.netClearance;
+        if(yNet<need)vy+=(need-yNet)/tNet;
+        ball.vel.set(vx,vy,vz*bc.dragFix);
+        ball.spin.set(bc.spinRate*Math.random(),0,0);
+    }
+    return { update };
+}
