@@ -7,6 +7,8 @@ const tb = CONFIG.table;
 const nt = CONFIG.net;
 const bl = CONFIG.ball;
 const g = CONFIG.physics.gravity;
+const area = Math.PI * bl.radius * bl.radius;
+const k = (0.5 * bl.airdensity * bl.dragCoeff * area) / bl.mass;
 
 export function createBot({ ball, body }) {
     const home = new THREE.Vector3(0, 0, CONFIG.opponent.z);
@@ -25,6 +27,7 @@ export function createBot({ ball, body }) {
         const dt = 0.01;
         for (let t = 0; t < 2.5; t += dt) {
             v.y-=g*dt;
+                        v.addScaledVector(v, -k * v.length() * dt);
             p.addScaledVector(v,dt);
             if (v.y<0 && p.y-bl.radius<tb.height &&
                 Math.abs(p.x)<=tb.width/2 && Math.abs(p.z)<= tb.length/ 2){
@@ -78,7 +81,7 @@ export function createBot({ ball, body }) {
         }
         if(swinging){
             swingT+=dt;
-            if(!hitDone && swingT/bc.swingTime >=an.windup && dist <bc.reach){
+                       if (!hitDone && swingT / bc.swingTime >= an.windup && dist < bc.hitReach) {
                 hitDone=true;
                 cooldown=bc.cooldown;
                 if(!willMiss)hitBall();
