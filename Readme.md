@@ -5,6 +5,8 @@ A Table Tennis,Badminton and Padel Game ON YOUR BROWSER!! Currently Only LAN Wor
 It is a browser based competitive Sports Game. Currently You can only play table tennis, The badminton and padel are for Future Updates. The Game currently offers Lan Multiplayer Only I am Working On the Bots.
 ## THIS GAME IS NOT FINISHEDD!!
 The game is not finished i have to add More Game Modes And Home Ui and Points and moreeeee!!!. Stay Tuned!.
+## HOW TO PLAY
+Right Click TO CHARGE. Space TO Serve
 ## TECH STACKKK
 I used three.js,Vite,JS 
 
