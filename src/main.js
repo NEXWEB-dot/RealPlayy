@@ -60,7 +60,7 @@ function update(dt) {
         ball.step(CONFIG.physics.step);
         acc -= CONFIG.physics.step;
     }
-    ball.syncMesh();
+    ball.syncMesh(acc / CONFIG.physics.step);
     const sdt=Math.min(dt,0.1);
     player.update(sdt);
     const targetX=player.group.position.x*CONFIG.camera.followFactor;
