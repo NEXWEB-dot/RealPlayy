@@ -78,7 +78,7 @@ export const CONFIG={
     // M2 Section
     // Physics
     physics:{
-        step:0.0084,
+        step:0.00417,
         gravity:9.81,
     },
     //ball
@@ -162,17 +162,17 @@ export const CONFIG={
     //bot configuration
     bot:{
         comingSpeed:0.5,
-        reaction:0.15,
+        reaction:0.65,
         moveSpeed:3.0,
-        reach:0.45,
+        reach:0.65,
         swingTime:0.22,
         cooldown:0.5,
         interceptZ:-1.8,
         zFar:-3.4,
         zNear:-1.8,
         limitX:2.1,
-        missChance:0.16,
-        aimError:0.2,
+        missChance:0.06,
+        aimError:0.08,
         flightTime:0.63,
         targetNear:0.6,
         targetFar:1.2,
