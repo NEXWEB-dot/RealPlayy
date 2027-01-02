@@ -48,6 +48,7 @@ function overTable(){
     if(Math.abs(cx)<halfW && cy-cfg.radius<netTop && cy>table.height){
         const side=prevPos.z>0?1:-1;
         pos.set(cx,cy,side*(cfg.radius+net.thickness/2));
+                prevPos.copy(pos);
         vel.z=-vel.z*net.restitution;
         spin.multiplyScalar(0.5);
         return true;
@@ -97,10 +98,11 @@ function step(dt){
         spin.set(0,0,0);
         bounceCount=0;
          }
-         function hit({power,spinMode,origin}){
+        function hit({power,spinMode,origin}){
             const speed=THREE.MathUtils.lerp(rc.minSpeed,rc.maxSpeed,power);
-            const lift=THREE.MathUtils.lerp(rc.liftMin,rc.liftMax,power);
-            const side=(Math.random()*2-1)*rc.sideSpeed;
+            const heightAdjust = Math.max(0, (pos.y - table.height - 0.25) * 1.8);
+            const lift=THREE.MathUtils.lerp(rc.liftMin,rc.liftMax,power) - heightAdjust;
+            const side=(Math.random()*2-1)*(rc.sideSpeed * 0.25);
             vel.set(side,lift,-speed);
             spin.set(0,0,0);
             const w=rc.spinRate;
